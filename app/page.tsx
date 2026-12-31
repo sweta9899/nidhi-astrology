@@ -241,7 +241,7 @@ ${message}`
             <span>✉</span>
             <div>
               <small>EMAIL</small>
-              <strong>Jcrnidhi@gmail.com</strong>
+              <strong>sweta28chaurasiya@gmail.com</strong>
             </div>
           </div>
 
