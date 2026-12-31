@@ -2,6 +2,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import emailjs from "@emailjs/browser";
 
 const services = [
   {
@@ -28,55 +29,62 @@ export default function Home() {
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     setLoading(true);
     setStatus("");
 
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
 
-    const name = String(form.get("name") || "");
-    const email = String(form.get("email") || "");
-    const phone = String(form.get("phone") || "");
-    const dob = String(form.get("dob") || "");
-    const birthTime = String(form.get("birthTime") || "");
-    const topic = String(form.get("topic") || "General enquiry");
-    const message = String(form.get("message") || "");
+    const templateParams = {
+      name: String(form.get("name") || ""),
+      email: String(form.get("email") || ""),
+      phone: String(form.get("phone") || "Not provided"),
+      service: String(form.get("topic") || "General enquiry"),
+      dob: String(form.get("dob") || "Not provided"),
+      birthTime: String(form.get("birthTime") || "Not provided"),
+      message: String(form.get("message") || ""),
+    };
 
-    const businessEmail = "sweta28chaurasiya@gmail.com";
+    try {
+      const serviceId =
+        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
 
-    const subject = encodeURIComponent(
-      `Nidhi Astrology enquiry from ${name}`
-    );
+      const templateId =
+        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
 
-    const body = encodeURIComponent(
-      `Name: ${name}
-Email: ${email}
-Phone: ${phone}
-Date of Birth: ${dob || "Not provided"}
-Time of Birth: ${birthTime || "Not provided"}
-Topic: ${topic}
+      const publicKey =
+        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
-Message:
-${message}`
-    );
+      if (!serviceId || !templateId || !publicKey) {
+        throw new Error("EmailJS environment variables are missing.");
+      }
 
-    // if (businessEmail === "YOUR_EMAIL@example.com") {
-    //   setStatus(
-    //     "The form is ready. Add your real business email in app/page.tsx to receive enquiries."
-    //   );
-    //   setLoading(false);
-    //   return;
-    // }
+      await emailjs.send(
+        serviceId,
+        templateId,
+        templateParams,
+        publicKey
+      );
 
-    window.location.href = `mailto:${businessEmail}?subject=${subject}&body=${body}`;
+      setStatus(
+        "Thank you! Your enquiry has been sent successfully. We will contact you soon."
+      );
 
-    setStatus(
-      "Your email app should open with your enquiry. Please send the email to complete your request."
-    );
+      formElement.reset();
 
-    setLoading(false);
-    event.currentTarget.reset();
+    } catch (error) {
+      console.error("EmailJS sending error:", error);
+
+      setStatus(
+        "Sorry, we could not send your enquiry. Please try again or contact us directly by email."
+      );
+
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -241,7 +249,7 @@ ${message}`
             <span>✉</span>
             <div>
               <small>EMAIL</small>
-              <strong>sweta28chaurasiya@gmail.com</strong>
+              <strong>Jcrnidhi@gmail.com</strong>
             </div>
           </div>
 
@@ -286,7 +294,7 @@ ${message}`
             </label>
           </div>
 
-          {/* New birth details fields */}
+          {/* Birth details */}
           <div className="form-row">
             <label>
               Date of Birth
@@ -324,7 +332,7 @@ ${message}`
             type="submit"
             disabled={loading}
           >
-            {loading ? "Please wait..." : "Send enquiry"} <span>↗</span>
+            {loading ? "Sending..." : "Send enquiry"} <span>↗</span>
           </button>
 
           {status && (
