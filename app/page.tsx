@@ -62,6 +62,15 @@ export default function Home() {
         throw new Error("EmailJS environment variables are missing.");
       }
 
+      if (
+        templateId.includes("YOUR_") ||
+        publicKey.includes("YOUR_")
+      ) {
+        throw new Error(
+          "EmailJS template ID or public key is not configured."
+        );
+      }
+
       await emailjs.send(
         serviceId,
         templateId,
@@ -77,6 +86,26 @@ export default function Home() {
 
     } catch (error) {
       console.error("EmailJS sending error:", error);
+
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "text" in error &&
+        typeof error.text === "string"
+      ) {
+        setStatus(`EmailJS error: ${error.text}`);
+        return;
+      }
+
+      if (
+        error instanceof Error &&
+        error.message.includes("EmailJS")
+      ) {
+        setStatus(
+          "Email setup is incomplete. Please add the EmailJS template ID and public key in .env.local."
+        );
+        return;
+      }
 
       setStatus(
         "Sorry, we could not send your enquiry. Please try again or contact us directly by email."
@@ -109,10 +138,6 @@ export default function Home() {
 
       {/* Hero */}
       <section className="hero" id="home">
-        <div className="hero-stars" aria-hidden="true">
-          ✧　·　✦　　　·　✧
-        </div>
-
         <div className="hero-content">
           <p className="eyebrow">A MOMENT FOR CLARITY</p>
 
@@ -136,18 +161,6 @@ export default function Home() {
           </p>
         </div>
 
-        <div className="moon-art" aria-hidden="true">
-          <div className="moon">☾</div>
-          <span className="orbit orbit-one"></span>
-          <span className="orbit orbit-two"></span>
-          <span className="orbit-star star-one">✦</span>
-          <span className="orbit-star star-two">✧</span>
-          <span className="orbit-star star-three">·</span>
-        </div>
-
-        <div className="hero-bottom">
-          <span>✦</span> YOUR JOURNEY, YOUR UNIVERSE <span>✦</span>
-        </div>
       </section>
 
       {/* About */}
