@@ -61,13 +61,13 @@ Message:
 ${message}`
     );
 
-    if (businessEmail === "YOUR_EMAIL@example.com") {
-      setStatus(
-        "The form is ready. Add your real business email in app/page.tsx to receive enquiries."
-      );
-      setLoading(false);
-      return;
-    }
+    // if (businessEmail === "YOUR_EMAIL@example.com") {
+    //   setStatus(
+    //     "The form is ready. Add your real business email in app/page.tsx to receive enquiries."
+    //   );
+    //   setLoading(false);
+    //   return;
+    // }
 
     window.location.href = `mailto:${businessEmail}?subject=${subject}&body=${body}`;
 
