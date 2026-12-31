@@ -43,7 +43,7 @@ export default function Home() {
     const topic = String(form.get("topic") || "General enquiry");
     const message = String(form.get("message") || "");
 
-    const businessEmail = "YOUR_EMAIL@example.com";
+    const businessEmail = "Jcrnidhi@gmail.com";
 
     const subject = encodeURIComponent(
       `Nidhi Astrology enquiry from ${name}`
